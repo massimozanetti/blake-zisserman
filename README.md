@@ -42,9 +42,19 @@ import numpy as np
 from blakezisserman import BlakeZisserman1D, BlakeZisserman2D
 
 # 1-D: signal of length P, or curve of P points in N dimensions, shape (P,) or (P, N)
-x = np.linspace(0, 10, 200)
-g = np.abs(x - 5) + 0.1 * np.random.randn(200)
+P = 200
+x = np.linspace(0, 10, P)
+g = np.abs(x - 5) + 0.1 * np.random.randn(P)
 u, z, t, F, converged = BlakeZisserman1D(values=g).solve(llambda=1e-2, eta=1e-4)
+
+# 1-D: signal of length P, uneven grid spacing (break points of curve parametrization)
+rng = np.random.default_rng(2)
+t = np.sort(np.linspace(0, 10, P) + rng.uniform(-0.4, 0.4, P) * 10/(P-1))
+g = np.abs(t - 5) + 0.1 * rng.standard_normal(P)
+h = np.diff(t).mean() # mean spacing, ~0.05
+# A run with sample spacing 'h' behaves like a unit-spacing run with llambda·s⁴, eta·s³ and epsilon/s
+u, z, t, F, converged = BlakeZisserman1D(values=g, breaks=t).solve(
+    llambda=1e-4 / s**4, eta=1e-5 / s**3, epsilon=1e-2 * s)
 
 # 2-D: grayscale (I, J) or multichannel (I, J, N) image
 img = ...                                   # e.g. float array with values in [0, 255]
@@ -145,6 +155,20 @@ with differential operators:
 |---|---|
 | `llambda` | fidelity to the data |
 | `eta`     | cost of gradient discontinuities: `eta` weights the `z` term |
+| `epsilon` | width of the transition layers of `z` (default `1e-2`) |
+
+**Sample positions.** By default samples are assumed one unit apart. For uneven
+sampling, pass their positions as `breaks` (strictly increasing, same length as
+`values`). The functional is then discretized on the actual spacing: derivatives use
+the local intervals and each term is weighted by the length of curve each sample
+represents. Rescaling changes the size of derivatives, so `llambda`, `eta` and `epsilon` must be adapted to the scale of your data.
+
+**Boundary conditions** (`bound_cond`):
+- `'none'` and `'null-neumann'`: open curves and signals. The end samples have
+  one-sided derivatives, so `z` typically drops at the ends of a sloped signal.
+- `'periodic'`: closed curves. The last sample must repeat the first one (the
+  closing point); with `breaks`, its position marks where the curve closes. The
+  returned `u` and `z` are closed as well.
 
 
 
