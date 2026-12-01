@@ -1,18 +1,10 @@
 
-# blakezisserman
+# Blake-Zisserman approximation
 [![tests](https://github.com/massimozanetti/blake-zisserman/actions/workflows/tests.yml/badge.svg)](https://github.com/massimozanetti/blake-zisserman/actions/workflows/tests.yml)
 
-Piecewise-smooth approximation of noisy signals, curves and images with the
+Piecewise-smooth approximation of noisy signals/curves (1-D) and images (2-D) with the
 Blake–Zisserman variational model [1, 2, 3]. Along with the smoothed data, the model returns
 data discontinuities (jumps) and gradient discontinuities (corners or creases), as soft indicator maps.
-
-<p align="center">
-  <img src="docs/images/signal.png" width="45%">
-  <img src="docs/images/polygon.png" width="45%">
-</p>
-<p align="center">
-  <img src="docs/images/image.jpg" width="92%">
-</p>
 
 
 
@@ -76,11 +68,12 @@ u, s, z, F, converged = BlakeZisserman2D(values=img).solve(mu=0.01, alpha=2., be
 
 Run from the repository root; figures are written to `./examples/results/`.
 
-| Script | What it shows | Run time* |
-|---|---|---|
-| `examples/signal_approximation.py` | noisy piecewise-smooth signal, 6×6 grid of (λ, η) | ~10 s |
-| `examples/polygon_approximation.py` | noisy closed polygon (periodic boundary), 6×6 grid of (λ, η) | ~20 s |
-| `examples/image_approximation.py` | 768×1024 RGB test image from `scipy.datasets` | ~3 min |
+| Script | What it shows | Preview| Run time* |
+|---|---|---|---|
+| `examples/signal_approximation.py`  | noisy piecewise-smooth signal, 6×6 grid of (λ, η) | <a href="docs/images/signal.png"><img src="docs/images/signal.png" width="220"></a> | ~10 s |
+| `examples/polygon_approximation.py` | noisy closed polygon (periodic boundary), 6×6 grid of (λ, η) | <a href="docs/images/polygon.png"><img src="docs/images/polygon.png" width="220"></a> | ~20 s |
+| `examples/pyramid_approximation.py` | noisy faceted geometrical solid | <a href="docs/images/pyramid.png"><img src="docs/images/pyramid.png" width="220"></a> | ~20s  |
+| `examples/image_approximation.py`   | 768×1024 RGB test image from `scipy.datasets` | <a href="docs/images/image.png"><img src="docs/images/image.png" width="220"></a> | ~1 min |
 
 \*On a 2-core machine. The image solver is parallel and runs faster on more cores.
 
@@ -112,7 +105,7 @@ $\xi_\epsilon, \omicron_\epsilon$ are infinitesimals and $\Gamma$-convergence is
 
 In this formulation the objective functional enjoys nice properties for numerical minimization. The `blakezisserman` package implements numerical minimization of functional $F_\epsilon$ for vector valued images and curves [3]. 
 
-### Vector valued images
+### Vector valued images (2-D)
 
 For an image $g(x,y): \Omega \subset \mathbb{R}^2 \to \mathbb{R}^N$ the `BlakeZisserman2D` class handles the minimization over $s, z, u$ of the functional
 
@@ -138,7 +131,7 @@ with differential operators:
 
 The value of $\epsilon$-infinitesmials is hardcoded: $\xi_\epsilon = \epsilon^{1/4}$ and $\omicron_\epsilon = \epsilon^2$.
 
-### Vector valued curves
+### Vector valued curves (1-D)
 
 For a curve $g(t): \Omega \subset \mathbb{R} \to \mathbb{R}^N$ the `BlakeZisserman1D` class handles the minimization over $z, u$ of the functional 
 

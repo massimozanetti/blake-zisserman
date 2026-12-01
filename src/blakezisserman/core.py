@@ -48,7 +48,7 @@ def solve1d(
 
     log.setLevel(log_level)
 
-    log.info(f"Launched solve1d with parameters: llambda={llambda:.0e}, eta={eta:.0e}, epsilon={epsilon:.0e}, bound_cond={bound_cond}, fun_rtol={fun_rtol:.0e}, maxiter={maxiter}, pcg_maxiter_z={pcg_maxiter_z}, pcg_maxiter_u={pcg_maxiter_u}")
+    log.info(f"Launched solve1d with parameters: llambda={llambda:g}, eta={eta:g}, epsilon={epsilon:g}, bound_cond={bound_cond}, fun_rtol={fun_rtol:g}, maxiter={maxiter}, pcg_maxiter_z={pcg_maxiter_z}, pcg_maxiter_u={pcg_maxiter_u}")
 
     #########
     # SETUP #
@@ -132,6 +132,7 @@ def solve1d(
     # Energy values
     F = zeros(maxiter + 1)
     F_0 = Fe(z, u)
+    log.info(f"Initial energy: {F_0:g}")
     F[0] = F_0
 
     ########################
@@ -201,6 +202,7 @@ def solve1d(
         # Convergence criterion of relative variation
         F_1 = Fe(z, u)
         fun_rvar = abs(F_1-F_0) / abs(F_0)
+        log.info(f"Current energy: {F_1:g}, relative variation: {fun_rvar}")
         F[k] = F_1
         F_0 = F_1
 
@@ -230,18 +232,18 @@ def solve1d(
 
 
 #############################################################################################
-# Fast linear algebra for solve2d                                                          #
+# Fast linear algebra for solve2d                                                           #
 #                                                                                           #
-# Nearly all of solve2d's run time is the Jacobi-PCG solve for u (hundreds of iterations   #
-# per outer iteration). This section keeps that algorithm and makes each iteration cheaper: #
+# Nearly all of solve2d's run time is the Jacobi-PCG solve for u (hundreds of iterations    #
+# per outer iteration). Makes each iteration cheaper:                                       #
 #   - one PCG for all N channels at once, so the matrix is read once per iteration;         #
 #   - matrices stored by diagonals (the operators are fixed stencils): no column indices,   #
 #     one third less memory traffic than CSR;                                               #
 #   - the PCG vector operations fused into 3 passes, run in parallel with numba             #
 #     (pure numpy fallback if numba is missing);                                            #
-#   - the u matrix values computed by a precomputed linear map of (z^2, (s+eps^2)^2),       #
+#   - the u matrix values computed by a precomputed linear map of (z^2, (s^2+o^2)),         #
 #     instead of sparse-sparse products at every outer iteration.                           #
-# Reductions are summed per fixed-size block, so results do not depend on the thread count.#
+# Reductions are summed per fixed-size block, so results do not depend on the thread count. #
 #############################################################################################
 
 from scipy.sparse import coo_matrix
@@ -583,7 +585,7 @@ def solve2d(
 
     log.setLevel(log_level)
 
-    log.info(f"Launched solve2d with parameters: mu={mu:.0e}, alpha={alpha:.0e}, beta={beta:.0e}, delta={delta:.0e}, epsilon={epsilon:.0e}, fun_rtol={fun_rtol:.0e}, maxiter={maxiter}, pcg_maxiter_s={pcg_maxiter_s}, pcg_maxiter_z={pcg_maxiter_z}, pcg_maxiter_u={pcg_maxiter_u}")
+    log.info(f"Launched solve2d with parameters: mu={mu:g}, alpha={alpha:g}, beta={beta:g}, delta={delta:g}, epsilon={epsilon:g}, fun_rtol={fun_rtol:g}, maxiter={maxiter}, pcg_maxiter_s={pcg_maxiter_s}, pcg_maxiter_z={pcg_maxiter_z}, pcg_maxiter_u={pcg_maxiter_u}")
 
     #########
     # SETUP #
@@ -683,6 +685,7 @@ def solve2d(
     F = zeros(maxiter + 1)
     q, r = derivative_energies(u)
     F_0 = Fe(s, z, u, q, r)
+    log.info(f"Initial energy: {F_0:g}")
     F[0] = F_0
 
     ########################
@@ -726,6 +729,7 @@ def solve2d(
         q, r = derivative_energies(u)
         F_1 = Fe(s, z, u, q, r)
         fun_rvar = abs(F_1-F_0) / abs(F_0)
+        log.info(f"Current energy: {F_1:g}, relative variation: {fun_rvar}")
         F[k] = F_1
         F_0 = F_1
 

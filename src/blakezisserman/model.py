@@ -61,7 +61,6 @@ class BlakeZisserman1D(BaseModel):
     values: NumpyArray
     breaks: Optional[NumpyArray] = None
 
-    # Pydantic validator
     @field_validator('values')
     @classmethod
     def check_values(cls, arr: NumpyArray) -> NumpyArray:
@@ -71,7 +70,6 @@ class BlakeZisserman1D(BaseModel):
             arr = arr[:, np.newaxis]
         return arr
 
-    # Pydantic validator
     @field_validator('breaks')
     @classmethod
     def check_breaks(cls, arr: Optional[np.ndarray]) -> Optional[np.ndarray]:
@@ -148,6 +146,13 @@ class SolveParameters2D(BaseModel):
     pcg_maxiter_u: PositiveInt = Field(defaults2D['pcg_maxiter_u'], description="Max internal iterations for the PCG solver in u.")
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = Field(defaults2D['log_level'], description="Logging level verbosity.")
 
+    @model_validator(mode='after')
+    def check_alpha_beta(self) -> 'SolveParameters2D':
+        if not self.alpha > self.beta:
+            raise ValueError(f"alpha must be greater than beta (the discontinuity term is weighted by "
+                             f"alpha - beta), but got alpha={self.alpha}, beta={self.beta}.")
+        return self
+
 
 
 class BlakeZisserman2D(BaseModel):
@@ -157,7 +162,6 @@ class BlakeZisserman2D(BaseModel):
     # State attributes
     values: NumpyArray
 
-    # Pydantic validator
     @field_validator('values')
     @classmethod
     def check_values(cls, arr: NumpyArray) -> NumpyArray:

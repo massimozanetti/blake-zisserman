@@ -32,7 +32,7 @@ rng = np.random.default_rng(seed=69995)
 # Set output directory and files
 output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "polygon")
 grid_plot_fname    = "gridplot.png"
-summary_plot_fname = "summary.png"
+figure_plot_fname  = "polygon.png"
 runs_dir           = "runs"
 os.makedirs(os.path.join(output_dir, runs_dir), exist_ok=True)
 
@@ -124,7 +124,7 @@ for (i, llambda), (j, eta) in product(enumerate(LAMBDA), enumerate(ETA)):
     axis[i, j].set_aspect("equal", adjustable="datalim")
     axis[i, j].set_xticks([])
     axis[i, j].set_yticks([])
-    axis[i, j].set_title(f'λ={llambda:.0e}, η={eta:.0e}', fontsize=16)
+    axis[i, j].set_title(f'λ={llambda:.1e}, η={eta:.1e}', fontsize=16)
     
     # Populate individual plot
     fig_= plt.figure(figsize=(18,15))
@@ -160,10 +160,10 @@ for (i, llambda), (j, eta) in product(enumerate(LAMBDA), enumerate(ETA)):
     ax3.grid(alpha=0.3)
     ax3.legend(loc='upper right')
 
-    fig_.suptitle(f'λ={llambda:.0e}, η={eta:.0e}', fontsize=16)
+    fig_.suptitle(f'λ={llambda:.1e}, η={eta:.1e}', fontsize=16)
 
     # Save individual plot figure
-    filename = f"lambda_{llambda:.0e}_eta_{eta:.0e}.png".replace('+', '')
+    filename = f"lambda_{llambda:.1e}_eta_{eta:.1e}.png".replace('+', '')
     fig_.savefig(os.path.join(output_dir, runs_dir, filename), dpi=200, bbox_inches='tight')
     plt.close(fig_)
 
@@ -179,7 +179,7 @@ eta     = ETA[j_]
 fig, ax = plt.subplots()
 ax.plot(xy[:, 0], xy[:, 1], '-b', lw=1, label=r'Ideal polygon: $(x, y)$')
 ax.plot(g[:, 0],   g[:, 1], '.k', ms=1, label=r'Noisy polygon: $g = (x, y) + \mathcal{N}(0, \sigma)$')
-ax.plot(u[i_, j_, :, 0], u[i_, j_, :, 1], '--r', lw=1, label=f'Best approx: λ={llambda:.0e}, η={eta:.0e}')
+ax.plot(u[i_, j_, :, 0], u[i_, j_, :, 1], '--r', lw=1, label=f'Best approx: λ={llambda:.1e}, η={eta:.1e}')
 ax.set(xlabel="x", ylabel="y")
 ax.set_aspect("equal", adjustable="box")
 ax.set_xlim(right=22.)
@@ -187,7 +187,7 @@ ax.grid(alpha=0.3)
 ax.legend(loc='upper right')
 ax.set_title("Approximation of polygonal curve")
 # Save summary plot figure
-fig.savefig(os.path.join(output_dir, summary_plot_fname), dpi=200, bbox_inches='tight')
+fig.savefig(os.path.join(output_dir, figure_plot_fname), dpi=200, bbox_inches='tight')
 plt.close(fig)
 
 print('Done.')
