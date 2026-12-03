@@ -6,6 +6,8 @@ Piecewise-smooth approximation of noisy signals/curves (1-D) and images (2-D) wi
 Blake–Zisserman variational model [1, 2, 3]. Along with the smoothed data, the model returns
 data discontinuities (jumps) and gradient discontinuities (corners or creases), as soft indicator maps.
 
+The optimization of the Blake-Zisserman functional for vector-valued images and curves is studied in this [Research Paper](https://massimozanetti.github.io/assets/pdf/publications/zanetti2017piecewise.pdf). 
+
 
 
 ## Installation
